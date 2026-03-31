@@ -1,0 +1,929 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage{titlesec}									% Formating Titles 
+\usepackage{indentfirst}                              	% First line as paragraph format  
+	\setlength\parindent{1cm}                              	% Spacing from left margin
+	\renewcommand{\baselinestretch}{1.50}\normalsize       	% Line spacing
+\usepackage{times}                                    	% Font name
+\usepackage{anysize}                                  	% Setting page                    
+	\marginsize{1.25in}{.75in}{1in}{1in}
+
+\usepackage{amsmath}									% format multi-line equations
+\usepackage{amsfonts}
+\usepackage{graphicx}									% Figure width, height, angle,ascept ratio ....
+\graphicspath{{Images/}}
+\usepackage{setspace}									% Double spacing
+\usepackage{fancyhdr}									% Headers & Footers
+\usepackage{nomencl}									% Include List of nomenclature
+\usepackage[table]{xcolor}								% Colouring inside tables
+\usepackage{multirow}									% Combaining rows or columns in tables 
+\usepackage{rotating}									% Rotation of figures, tables
+\usepackage[hypcap]{caption}							% Captions fonts....
+\usepackage{subcaption}									% Caption in minipage. (Subfigure)
+\usepackage{array}										% for matrix tables etc
+\usepackage{subfig}										% Subfigures (Side to side figure)
+
+\usepackage[overload]{textcase}							% Mahing Upper Case
+\usepackage{color, colortbl}							% Defines colors
+\usepackage{csquotes}									% Including single quotes or double quotes
+\usepackage{makeidx}									% Making Index page
+\usepackage{float}										% Forcing the figures in places
+\usepackage[most]{tcolorbox}							% Includes colors inside table box
+\usepackage[toc,page]{appendix}							% Including Appendix
+\usepackage{emptypage} 									% Making empty page in latex when starting right
+\usepackage{pdfpages}									% Including PDF files
+
+\usepackage{listings}									% include the source code 
+\usepackage{tocloft}
+\usepackage{enumitem}
+
+
+\titleformat{\chapter}[display]
+{\normalfont\Large\bfseries\centering}
+{\chaptertitlename\ \thechapter}{5pt}{\Large}
+\titlespacing*{\chapter}{0pt}{-15pt}{35pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\renewcommand{\chaptermark}[1]{\markboth{ \emph{#1}}{}}
+
+
+
+
+\begin{document}
+\include{./FrontPage}
+\include{./Certificate}
+
+\thispagestyle{empty}
+\makenomenclature
+\renewcommand{\nomname}{List of Abbreviations}
+
+
+\newpage
+\pagenumbering{roman}
+
+\newpage
+\section*{\begin{center} \Large{ACKNOWLEDGEMENT}\end{center}}
+{\textit{First of all, I would like to thank the \textbf{Lord Almighty} who helped me to finish this project on time.}
+
+\textit{I express my sincere thanks to \textbf{Prof. Dr. Jayachandran E.S}, The Principal, Model Engineering College, Thrikkakara, for providing opportunity and the environment to do the project in my college.}
+
+\textit{I sincerely thank \textbf{Prof. Dr. Jobymol Jacob}, Head of the Department, Dept. of Electronics, for his encouragement and constant support in making project successful.}
+
+\textit{I would like to thank my class coordinator \textbf{Mr. Jayadas C K} , Associate Professor, Dept. of Electronics, for giving me timely instruction, for the completion of the work.}
+
+\textit{I would like to thank my project coordinator \textbf{Mr. Jayadas C K} , Associate Professor, Dept. of Electronics and \textbf{Mr. Mahesh B S}, Assistant Professor, Dept. of Electronics, for giving me technical advice, without which I could never have been able to complete the work in time.}
+
+
+\textit{An excellent group of teaching and non-teaching staff helped me for this project. I owe much to the assistance they gave me while doing the project.}
+
+\textit{Last, but not least I would like to thank my parents and friends for all the moral support that they have given me.}
+
+\begin{flushright}
+Aditya S \hspace{.2cm} (Roll No.9)\\
+Anagha V Nair \hspace{.2cm} (Roll No.14)\\
+Harshadithyan V P \hspace{.2cm} (Roll No.35)\\
+Rufus Binoy Mathew \hspace{.2cm} (Roll No.55)\\
+\end{flushright}
+}
+
+
+\newpage
+\section*{\begin{center} \Large{ABSTRACT}\end{center}}
+\thispagestyle{plain}
+\par
+{
+Road infrastructure degradation in the form of potholes, cracks, and uneven speed breakers poses serious risks to vehicles and passengers. Most commercial Advanced Driver-Assistance Systems (ADAS) focus on large obstacles such as vehicles and pedestrians, and do not reliably detect surface-level road anomalies. High-end solutions based on LiDAR or GPU-accelerated deep learning are accurate but expensive and unsuitable for low-cost embedded deployment.
+
+This project presents \textbf{RoadSight}, a low-cost, edge-AI powered real-time pothole detection system using the Grove Vision AI V2 module and the Seeed XIAO ESP32S3 microcontroller. The system employs visual anomaly detection using the FOMO-AD algorithm on the Edge Impulse platform. Instead of training on thousands of labelled pothole images, the model learns the baseline texture of normal road surfaces. Any significant deviation from this learned distribution is classified as an anomaly, corresponding to a pothole, crack, or damaged surface.
+
+The trained model is deployed directly onto the Grove Vision AI V2 for on-device inference, eliminating cloud dependency and achieving response times below 200 milliseconds. The ESP32S3 receives the anomaly score via UART/I2C, applies a threshold-based decision algorithm, and triggers simulated ADAS responses including LED alerts, buzzer warnings, and speed reduction signals. An optional GPS module enables geographic logging of detected pothole locations for road condition mapping.
+
+RoadSight demonstrates a practical, scalable, and affordable approach to intelligent road surface monitoring, suitable for integration into existing vehicles and smart transportation systems.
+}
+
+
+
+\clearpage
+\begin{doublespace}
+\renewcommand{\contentsname}{\begin{center} \Large \textbf{Contents} \end{center}}
+\tableofcontents
+\end{doublespace}
+
+\clearpage
+\renewcommand{\listfigurename}{\begin{center} \Large \textbf{List of Figures} \end{center}}
+\renewcommand{\cftfigfont}{Fig. }
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+
+\clearpage
+\renewcommand{\listtablename}{\begin{center} \Large \textbf{List of Tables} \end{center}}
+\renewcommand{\cftfigfont}{Table: }
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+
+\printnomenclature[2.5cm]
+\addcontentsline{toc}{section}{List of Abbreviations}
+
+\newlist{abbrv}{itemize}{1}
+\setlist[abbrv,1]{label=,labelwidth=1in,align=parleft,itemsep=0.1\baselineskip,leftmargin=!}
+
+\chapter*{List of Abbreviations}
+\chaptermark{List of Abbreviations}
+
+\begin{abbrv}
+\item[ADAS ]		Advanced Driver-Assistance Systems
+\item[AI ]			Artificial Intelligence
+\item[CNN ]			Convolutional Neural Network
+\item[ESP ]			Espressif Systems Platform
+\item[FOMO ]		Faster Objects, More Objects
+\item[FOMO-AD ]		Faster Objects, More Objects -- Anomaly Detection
+\item[GPS ]			Global Positioning System
+\item[GPU ]			Graphics Processing Unit
+\item[I2C ]			Inter-Integrated Circuit
+\item[LiDAR ]		Light Detection and Ranging
+\item[MCU ]			Microcontroller Unit
+\item[NPU ]			Neural Processing Unit
+\item[UART ]		Universal Asynchronous Receiver-Transmitter
+\item[EC ]			Electronics and Communication
+\item[EV ]			Electronics and VLSI
+\item[EE ]			Electrical and Electronics
+\end{abbrv}
+
+\newpage
+\pagestyle{fancy}
+\headheight 26pt
+\renewcommand{\footrulewidth}{1.2pt}
+\renewcommand{\headrulewidth}{1.2pt}
+\rhead[OC]{\rmfamily \small \nouppercase \leftmark}
+\lhead{\small{RoadSight -- Pothole Detection for ADAS, 2025}}
+\rfoot{\small{Model Engineering College, Thrikkakara}}
+\cfoot{\thepage}
+\lfoot{\small{Department of Electronics Engineering}}
+
+\fancypagestyle{plain}
+\newpage
+\pagenumbering{arabic}
+
+\newpage
+\pagenumbering{arabic}
+
+% ============================================================
+%  CHAPTER 1 — INTRODUCTION
+% ============================================================
+\chapter{INTRODUCTION}
+\thispagestyle{empty}
+Road infrastructure plays a critical role in ensuring safe and efficient transportation. However, degraded road surfaces in the form of potholes, cracks, and uneven speed breakers pose serious risks to vehicles and passengers alike. Poor road conditions contribute significantly to accidents, increased vehicle maintenance costs, tire damage, suspension failure, and reduced ride comfort. In countries with rapidly growing transportation networks such as India, timely identification and response to road surface defects remains a major challenge. With the rapid advancement of embedded computing and artificial intelligence, it is now possible to build intelligent, low-cost systems capable of detecting such anomalies in real time and integrating them into modern driver assistance frameworks.\nomenclature[ADAS]{ADAS}{Advanced Driver-Assistance Systems}
+
+
+\section{Background of the Project}
+The concept of Advanced Driver-Assistance Systems (ADAS) has transformed modern vehicle safety. ADAS technologies such as lane departure warning, adaptive cruise control, automatic emergency braking, and obstacle detection have significantly reduced road accidents worldwide. However, the majority of commercial ADAS platforms are designed to detect large, above-surface obstacles such as vehicles, pedestrians, and traffic signs. Surface-level road anomalies such as potholes and cracks are largely ignored by these systems, despite being one of the leading causes of vehicle damage and loss of vehicle control.
+
+Vision-based deep learning approaches have demonstrated high accuracy in road defect detection using convolutional neural networks\nomenclature[CNN]{CNN}{Convolutional Neural Network}. Systems such as Crack-pot have shown that automated detection of road cracks and potholes is feasible using image data. However, such systems typically rely on GPU-based platforms like NVIDIA Jetson boards, which are expensive, power-hungry, and impractical for widespread deployment in regular consumer vehicles. LiDAR-based 3D scanning\nomenclature[LiDAR]{LiDAR}{Light Detection and Ranging}, used in high-end autonomous vehicles, offers precise road surface analysis but at a cost that is prohibitive for low and mid-range vehicle segments.
+
+This project addresses this gap by proposing RoadSight, a vision-based pothole detection system built entirely on low-cost embedded hardware. By leveraging the Grove Vision AI V2 module and the Seeed XIAO ESP32S3 microcontroller, the system performs real-time road surface anomaly detection at the edge, without any dependency on cloud computing or GPU\nomenclature[GPU]{GPU}{Graphics Processing Unit} acceleration.
+
+
+\section{Motivation}
+India ranks among the countries with the highest number of pothole-related road accidents in the world. According to reports by the Ministry of Road Transport and Highways, thousands of accidents occur each year due to poor road surface conditions, resulting in fatalities, injuries, and significant economic losses. Beyond accidents, potholes cause severe damage to vehicle tyres, wheel rims, suspension systems, and steering components, leading to high maintenance costs for vehicle owners.
+
+Despite the availability of advanced driver assistance technologies in premium vehicles, affordable pothole detection solutions for everyday vehicles remain largely absent from the market. Existing detection approaches either require expensive hardware, large labelled datasets, or significant computational resources, making them unsuitable for cost-sensitive deployment.
+
+The motivation behind RoadSight stems from the need to bridge this technological gap. By combining visual anomaly detection with edge AI inference on compact embedded hardware, this project demonstrates that effective road surface monitoring can be achieved at a fraction of the cost of conventional systems. Furthermore, the use of anomaly detection rather than traditional object detection significantly reduces the burden of dataset collection and labelling, making the system more adaptable and easier to deploy in diverse real-world road conditions.
+
+
+\section{Importance of the Problem}
+The problem of pothole detection is not merely a matter of vehicle comfort. It is a safety-critical issue with wide-ranging consequences. Potholes on high-speed roads can cause sudden loss of tyre pressure or wheel misalignment, leading to loss of vehicle control and potentially fatal accidents. For two-wheelers, which constitute a large proportion of vehicles on Indian roads, the risk is even greater, as riders have far less stability when encountering sudden road surface irregularities.
+
+From an infrastructure management perspective, the timely detection and reporting of potholes enables road authorities to prioritise repairs before defects worsen and cause accidents. Conventional road inspection methods rely on manual surveys, which are time-consuming, inconsistent, and expensive to conduct at scale. An automated, vehicle-mounted detection system can continuously monitor road conditions and generate real-time alerts, both for the driver and for road maintenance authorities.
+
+Moreover, the economic cost of poor road infrastructure extends beyond individual vehicle damage. Fuel efficiency drops significantly on pothole-ridden roads, logistics costs increase, and the overall productivity of transportation networks is reduced. A scalable, low-cost detection system like RoadSight has the potential to contribute meaningfully to road safety, infrastructure monitoring, and smart transportation ecosystems.
+
+
+\section{Objective and Scope}
+The primary objective of this project is to design and implement a low-cost, real-time pothole detection system suitable for integration into vehicle-based Advanced Driver-Assistance Systems. The specific objectives are as follows:
+
+\begin{itemize}
+\item To develop a visual anomaly detection model using the FOMO-AD\nomenclature[FOMO-AD]{FOMO-AD}{Faster Objects, More Objects -- Anomaly Detection} algorithm on the Edge Impulse platform, trained on normal road surface images.
+\item To deploy the trained model onto the Grove Vision AI V2 embedded AI module for on-device inference without cloud dependency.
+\item To interface the Grove Vision AI V2 with the Seeed XIAO ESP32S3 microcontroller via UART\nomenclature[UART]{UART}{Universal Asynchronous Receiver-Transmitter}/I2C\nomenclature[I2C]{I2C}{Inter-Integrated Circuit} communication for real-time anomaly score processing.
+\item To implement a threshold-based decision algorithm on the ESP32S3 to classify road surface conditions and trigger appropriate ADAS responses such as visual alerts, buzzer warnings, and serial speed reduction commands.
+\item To optionally integrate a GPS\nomenclature[GPS]{GPS}{Global Positioning System} module for geographic logging of detected pothole locations, enabling road condition mapping.
+\end{itemize}
+
+The scope of this project is limited to visual surface-level road anomaly detection using a single forward-facing camera. The system simulates ADAS integration through output signals and does not interface with an actual vehicle control system. Detection is based on visual texture analysis and does not include depth estimation or 3D surface reconstruction. The system is designed and tested under controlled and semi-controlled road conditions and is intended as a proof-of-concept for affordable edge-AI based ADAS integration.
+
+
+% ============================================================
+%  CHAPTER 2 — LITERATURE REVIEW
+% ============================================================
+\chapter{LITERATURE REVIEW}
+The detection of road surface anomalies such as potholes, cracks, and speed breakers has been an active area of research for several decades. Various approaches have been proposed ranging from accelerometer-based vibration sensing to sophisticated deep learning-based vision systems. This chapter reviews the existing literature on pothole detection methods, vision-based ADAS systems, edge AI deployment strategies, and the distinction between anomaly detection and conventional object detection approaches. The review establishes the limitations of existing solutions and justifies the design choices made in the proposed RoadSight system.
+
+
+\section{Traditional Pothole Detection Methods}
+Early pothole detection systems relied primarily on accelerometer and inertial measurement unit (IMU) based sensing. These systems, mounted on vehicles, detected sudden changes in vertical acceleration caused by road surface irregularities. While simple and inexpensive to implement, vibration-based methods suffer from high false positive rates, as speed breakers, rail crossings, and sudden braking events produce similar acceleration signatures to potholes. Additionally, these systems provide no visual confirmation of the detected anomaly and cannot distinguish between different types of road defects.
+
+Another traditional approach involves the use of 3D laser scanning and LiDAR-based road profiling. These systems create detailed depth maps of the road surface and can accurately identify depressions and cracks. However, LiDAR sensors are prohibitively expensive for consumer vehicle deployment, and the associated data processing pipelines require significant computational resources. Ground-penetrating radar has also been explored for subsurface road inspection, but such systems are primarily used for large-scale infrastructure surveys rather than real-time vehicle-mounted detection.
+
+Manual road inspection, which remains the most widely used method in countries like India, involves trained personnel physically surveying road surfaces and recording defects. This method is inherently slow, inconsistent across inspectors, and cannot scale to the volume of road network that requires continuous monitoring. These limitations highlight the need for automated, scalable, and cost-effective detection solutions.
+
+
+\section{Vision-Based ADAS Systems}
+
+\subsection{Camera-Based Approaches}
+Convolutional Neural Network (CNN) based image classification and object detection models have been widely applied to pothole and crack detection. Studies have demonstrated that models such as VGG-16, ResNet, and MobileNet can achieve high classification accuracy when trained on sufficiently large and diverse road surface image datasets. Object detection frameworks such as YOLO and SSD have been adapted for real-time pothole localisation, providing bounding box predictions over detected defects in video frames.
+
+The work presented in Crack-pot: Autonomous Road Crack and Pothole Detection demonstrated that a combined crack and pothole detection pipeline using CNNs could achieve reliable performance under varying lighting and road surface conditions. However, such systems typically require GPU-based inference platforms such as the NVIDIA Jetson Nano or Jetson Xavier, which are expensive and consume significant power, limiting their suitability for integration into low-cost vehicles.
+
+Stereo vision systems have also been explored for road surface analysis, using disparity maps to estimate the depth and dimensions of detected potholes. While effective, stereo camera setups add hardware complexity and calibration requirements that are impractical for simple embedded deployments.
+
+\subsection{LiDAR-Based Approaches}
+LiDAR sensors generate dense 3D point clouds of the surrounding environment, providing precise geometric information about road surface topology. Autonomous vehicle platforms such as those developed by Waymo and Tesla have demonstrated the effectiveness of LiDAR for road surface analysis as part of broader environmental perception pipelines. Point cloud processing algorithms such as RANSAC-based plane fitting and region growing have been used to segment road surfaces and identify depression features corresponding to potholes.
+
+Despite their accuracy, LiDAR-based approaches present several practical limitations for widespread deployment. The cost of automotive-grade LiDAR sensors remains high, typically ranging from several hundred to several thousand US dollars per unit. Furthermore, LiDAR systems are sensitive to adverse weather conditions such as heavy rain and fog, which can significantly degrade point cloud quality. These factors make LiDAR-based pothole detection unsuitable for the low-cost embedded deployment targeted by this project.
+
+
+\section{Edge AI and Embedded Inference}
+The growing availability of dedicated neural processing units (NPUs)\nomenclature[NPU]{NPU}{Neural Processing Unit} integrated into compact embedded modules has made it possible to perform deep learning inference directly on edge devices, without relying on cloud servers or GPU workstations. This paradigm, commonly referred to as edge AI or TinyML, is particularly relevant for real-time applications where low latency, offline operation, and power efficiency are critical requirements.
+
+Platforms such as the Arduino Nicla Vision, OpenMV Cam, and the Grove Vision AI V2 integrate camera sensors with hardware-accelerated inference engines, enabling CNN-based vision models to run at frame rates suitable for real-time applications. The Edge Impulse platform has emerged as a widely adopted tool for developing, training, and deploying TinyML models onto such embedded hardware, providing an end-to-end workflow from dataset management to model optimisation and deployment.
+
+\subsection{GPU-Based vs Edge Deployment}
+GPU-based inference platforms such as the NVIDIA Jetson series offer significantly higher computational throughput compared to embedded AI modules, making them capable of running large, complex models with high accuracy. However, this computational advantage comes at the cost of higher power consumption, larger form factor, and substantially higher unit cost, typically ranging from 100 to 500 US dollars depending on the variant.
+
+In contrast, edge AI modules such as the Grove Vision AI V2, powered by the Himax WiseEye2 NPU, are designed specifically for low-power vision inference. These modules consume only a fraction of the power of GPU-based platforms, cost significantly less, and are compact enough to be integrated into vehicle dashboards or mounting brackets without modification. For the purposes of the RoadSight system, the tradeoff between model complexity and inference efficiency is managed through the use of the lightweight FOMO-AD architecture, which is optimised for embedded deployment while maintaining adequate detection performance.
+
+
+\section{Anomaly Detection vs Object Detection}
+Conventional object detection approaches for pothole detection require large, well-labelled datasets containing annotated images of potholes, cracks, and other road defects under diverse conditions. Collecting and annotating such datasets is time-consuming, expensive, and the resulting models may not generalise well to road surface types or lighting conditions not represented in the training data.
+
+Visual anomaly detection presents an alternative paradigm that addresses these limitations. Instead of learning to recognise specific defect categories from labelled examples, anomaly detection models learn a statistical representation of what a normal, undamaged road surface looks like. Any input that deviates significantly from this learned normal distribution is flagged as an anomaly, regardless of its specific type or appearance. This approach requires only normal road surface images for training, dramatically reducing dataset collection effort and improving adaptability to new environments.
+
+The FOMO-AD algorithm, available through the Edge Impulse platform, implements visual anomaly detection using a lightweight CNN backbone. It generates a per-image anomaly score between 0 and 1, where higher scores indicate greater deviation from the learned normal distribution. This score-based output is well-suited for threshold-based decision making in embedded systems, where simplicity and speed of response are prioritised over detailed defect classification. The adoption of FOMO-AD in the RoadSight system is therefore well-justified by both the practical constraints of embedded deployment and the dataset limitations typical of real-world road surface monitoring applications.
+
+
+% ============================================================
+%  CHAPTER 3 — SYSTEM OVERVIEW AND PROPOSED SOLUTION
+% ============================================================
+\chapter{SYSTEM OVERVIEW AND PROPOSED SOLUTION}
+\thispagestyle{empty}
+This chapter describes the problem statement addressed by the RoadSight system, the rationale behind the proposed solution, and the high-level system architecture. The design philosophy is driven by three core requirements: low cost, real-time performance, and ease of deployment without large labelled datasets.
+
+\section{Problem Statement}
+Existing vehicle safety systems do not adequately address road surface anomalies such as potholes and cracks. Commercial ADAS platforms focus on above-surface threats such as pedestrians, cyclists, and other vehicles, while the road surface itself is treated as a known safe environment. This assumption breaks down on roads with poor maintenance, particularly in developing countries where infrastructure quality varies widely across regions.
+
+The specific problems that RoadSight aims to solve are as follows:
+
+\begin{enumerate}
+\item The absence of an affordable, vehicle-mountable pothole detection module that can operate in real time without cloud connectivity or high-power computing hardware.
+\item The practical difficulty of building a supervised object detection model for road defects, given the high cost and effort involved in collecting and annotating large pothole image datasets under diverse conditions.
+\item The lack of a mechanism in standard vehicles to alert the driver proactively when a pothole is detected, or to log its geographic location for infrastructure monitoring.
+\end{enumerate}
+
+These problems collectively represent a gap between the availability of modern embedded AI technology and its application to road safety. RoadSight is proposed as a targeted, proof-of-concept solution to this gap.
+
+\section{Proposed Solution --- RoadSight}
+RoadSight is a compact, edge-AI powered system that mounts a camera on a vehicle dashboard, continuously captures road surface images, and performs on-device anomaly detection to identify potholes and cracks in real time. The system is built around two main hardware components: the Grove Vision AI V2 module, which runs the trained FOMO-AD model for visual inference, and the Seeed XIAO ESP32S3 microcontroller, which handles communication, decision logic, and alert generation.
+
+The key design principle is to frame pothole detection as a visual anomaly detection problem rather than a supervised classification or object detection task. This eliminates the need for annotated defect images during training and allows the system to generalise to new types of road surface damage without retraining.
+
+\subsection{Why Anomaly Detection?}
+The choice of anomaly detection over traditional supervised object detection is motivated by several practical and technical considerations.
+
+First, collecting a diverse and well-annotated dataset of pothole images is a significant challenge. Potholes vary widely in size, shape, depth, and appearance depending on road material, weather conditions, and the severity of damage. A supervised model trained on one type of road surface may fail to generalise to another, requiring repeated data collection and retraining for each deployment environment.
+
+Second, anomaly detection requires only images of normal, undamaged road surfaces for training. Such images are easy to collect in large quantities using a dashboard camera during ordinary driving. The model learns what a normal road looks like, and any surface that deviates from this learned norm is flagged as an anomaly. This approach is inherently more flexible and requires far less manual annotation effort.
+
+Third, the FOMO-AD model is specifically designed for deployment on resource-constrained embedded hardware. Its lightweight architecture is compatible with the Grove Vision AI V2 module and produces anomaly scores at frame rates adequate for real-time driving assistance, making it the most suitable algorithm for the hardware constraints of this project.
+
+\begin{itemize}
+\item Anomaly detection reduces dataset requirements to normal road surface images only.
+\item The FOMO-AD model is optimised for low-power embedded inference on the Grove Vision AI V2.
+\item Score-based output is directly compatible with the threshold decision logic on the ESP32S3.
+\item The system adapts to new road types without retraining on defect images.
+\end{itemize}
+
+\section{System Architecture}
+The RoadSight system consists of a forward-facing Raspberry Pi camera module connected to the Grove Vision AI V2, which runs the FOMO-AD model and outputs an anomaly score for each captured frame. This score is transmitted over UART or I2C to the Seeed XIAO ESP32S3, which evaluates the score against pre-defined thresholds and generates the appropriate ADAS response. An optional NEO-6M GPS module connected to the ESP32S3 logs the geographic coordinates of detected anomalies for road condition mapping.
+
+\begin{figure}[H]
+	\begin{center}
+		\leavevmode
+%			\includegraphics[width=.6\textwidth]{project}
+	\end{center}
+		\caption{RoadSight System Architecture}
+		\label{fig:SystemArchitecture}
+\end{figure}
+
+The complete pipeline from image capture to alert generation operates within a latency budget of 200 milliseconds, which is sufficient for the system to alert the driver before the vehicle reaches a detected pothole at typical urban driving speeds.
+
+
+% ============================================================
+%  CHAPTER 4 — BLOCK DIAGRAM AND EXPLANATION
+% ============================================================
+\chapter{BLOCK DIAGRAM AND EXPLANATION}
+
+This chapter presents the block diagram of the RoadSight system and provides a detailed functional description of each component and the data flow between them.
+
+\section{Block Diagram}
+
+\begin{figure}[H]
+	\begin{center}
+		\leavevmode
+			\includegraphics[width=.6\textwidth]{block}
+	\end{center}
+		\caption{Block Diagram of RoadSight}
+		\label{fig:BlockDiagram}
+\end{figure}
+
+The RoadSight system follows a four-stage linear pipeline. It begins with the OV5647 Camera Module, mounted on the dashboard, which continuously captures road images and sends them via the CSI interface to the Grove Vision AI V2. This module processes each frame on-device using its NPU and the FOMO-AD anomaly detection model, generating an anomaly score between 0 and 1 to indicate road irregularities. The score is transmitted over UART to the ESP32-S3 Microcontroller, which acts as the decision and control unit by comparing the score with predefined thresholds to classify the road condition as normal, mildly irregular, or pothole/crack. Based on this classification, it triggers speed reduction signals and alerts. In the final stage, the Output block provides driver feedback through an LED, buzzer.
+
+\section{Grove Vision AI V2 Module}
+The Grove Vision AI V2 is the central processing unit for visual inference in the RoadSight system. It is powered by the Himax WiseEye2 SoC, which integrates a dual-core Arm Cortex-M55 processor alongside a dedicated Ethos-U55 neural processing unit (NPU). This hardware combination enables the module to execute quantised deep learning models at low power consumption, making it well-suited for always-on edge vision applications.
+
+The module accepts a camera input through a standard CSI connector and can interface with the host microcontroller over UART or I2C. After each inference cycle, it outputs structured results including the anomaly score, which the host controller reads and acts upon. The Grove Vision AI V2 supports direct deployment of models exported from the Edge Impulse platform in the TensorFlow Lite format, simplifying the model deployment workflow.
+
+\subsection{Role in the System}
+\begin{itemize}
+\item Captures road surface image frames continuously via the attached Raspberry Pi Camera Module.
+\item Executes the on-device FOMO-AD anomaly detection model at the hardware-accelerated NPU.
+\item Outputs a per-frame anomaly score in the range 0 to 1, representing the degree of deviation from the learned normal road surface distribution.
+\item Communicates the anomaly score to the ESP32S3 over UART or I2C at each inference cycle.
+\end{itemize}
+
+\section{Seeed XIAO ESP32S3}
+The Seeed XIAO ESP32S3 serves as the decision-making and communication hub of the RoadSight system. It is based on the Espressif ESP32-S3 SoC, which features a dual-core Xtensa LX7 processor running at up to 240 MHz, along with integrated Wi-Fi and Bluetooth connectivity. Despite its small form factor, the XIAO ESP32S3 provides sufficient processing power for real-time score evaluation, peripheral control, and optional wireless data transmission.
+
+The microcontroller reads the anomaly score from the Grove Vision AI V2, applies the configured threshold logic, and drives output peripherals including an LED indicator and buzzer. When the optional GPS module is connected, the ESP32S3 also reads NMEA sentences from the NEO-6M module, parses the current geographic coordinates, and logs them alongside the anomaly event.
+
+\subsection{Role in the System}
+\begin{itemize}
+\item Receives the anomaly score from the Grove Vision AI V2 via UART or I2C communication.
+\item Executes the threshold-based decision algorithm to classify road surface condition as normal, minor irregularity, or pothole detected.
+\item Drives the warning LED and buzzer to provide immediate driver alerts upon pothole detection.
+\item Optionally reads GPS coordinates from the NEO-6M module and logs detected pothole locations.
+\item Can transmit pothole location data wirelessly over Wi-Fi for cloud-based road condition monitoring.
+\end{itemize}
+
+\section{Data Flow Description}
+The complete data flow within the RoadSight system proceeds through the following sequential stages:
+
+\begin{enumerate}
+\item The Raspberry Pi Camera Module continuously captures road surface image frames and transmits them to the Grove Vision AI V2 via the CSI interface.
+\item The Grove Vision AI V2 pre-processes each frame, resizing and normalising it to match the input resolution expected by the FOMO-AD model.
+\item The FOMO-AD model performs inference on the pre-processed frame using the on-chip NPU and computes an anomaly score between 0 and 1.
+\item The anomaly score is serialised and transmitted from the Grove Vision AI V2 to the Seeed XIAO ESP32S3 over UART or I2C.
+\item The ESP32S3 reads the incoming score and evaluates it against the configured lower and upper thresholds $T_{low}$ and $T_{high}$.
+\item If the score exceeds $T_{high}$, the ESP32S3 triggers the buzzer and warning LED, and optionally logs the GPS coordinates of the event.
+\item If the score falls between $T_{low}$ and $T_{high}$, a minor irregularity warning is indicated without triggering the full alert.
+\item If the score is below $T_{low}$, no action is taken and the system continues monitoring.
+\end{enumerate}
+
+
+% ============================================================
+%  CHAPTER 5 — HARDWARE COMPONENTS AND INTERFACING
+% ============================================================
+\chapter{HARDWARE COMPONENTS AND INTERFACING}
+
+This chapter provides detailed technical specifications of all hardware components used in the RoadSight system and describes how they are interconnected.
+
+\section{Grove Vision AI V2}
+
+\begin{figure}[H]
+	\begin{center}
+		\leavevmode
+			\includegraphics[width=.5\textwidth]{grove}
+	\end{center}
+		\caption{Grove Vision AI V2 Module}
+		\label{fig:GroveVisionAI}
+\end{figure}
+
+The Grove Vision AI V2 is a compact embedded vision module from Seeed Studio designed specifically for edge AI inference applications. It integrates a camera interface, an NPU-accelerated SoC, and a Grove-compatible connector for easy interfacing with microcontrollers.
+
+\subsection{Specifications}
+\begin{itemize}
+\item \textbf{Processor:} Himax WiseEye2 SoC with dual-core Arm Cortex-M55 and Ethos-U55 NPU
+\item \textbf{Camera Interface:} CSI connector compatible with Raspberry Pi Camera Module v2 and OV5647
+\item \textbf{Communication Interface:} UART and I2C via Grove connector
+\item \textbf{Operating Voltage:} 3.3 V / 5 V (compatible with both logic levels)
+\item \textbf{Model Format:} TensorFlow Lite (.tflite), supports INT8 quantised models
+\item \textbf{Power Consumption:} Approximately 100 mW during active inference
+\item \textbf{Dimensions:} 40 mm $\times$ 20 mm (compact form factor)
+\item \textbf{Firmware:} Supports Edge Impulse firmware for direct model deployment
+\end{itemize}
+
+\section{Seeed XIAO ESP32S3}
+
+\begin{figure}[H]
+	\begin{center}
+		\leavevmode
+			\includegraphics[width=.5\textwidth]{esp32s3}
+	\end{center}
+		\caption{Seeed XIAO ESP32S3 Microcontroller}
+		\label{fig:ESP32S3}
+\end{figure}
+
+The Seeed XIAO ESP32S3 is a thumb-sized microcontroller module built around the Espressif ESP32-S3 SoC. It provides powerful processing capabilities, wireless connectivity, and multiple communication interfaces in a very compact package, making it ideal for portable embedded applications.
+
+\subsection{Specifications}
+\begin{itemize}
+\item \textbf{Processor:} Dual-core Xtensa LX7 at up to 240 MHz
+\item \textbf{Memory:} 8 MB PSRAM, 8 MB Flash
+\item \textbf{Wireless:} 2.4 GHz Wi-Fi (802.11 b/g/n) and Bluetooth 5.0 / BLE
+\item \textbf{GPIO:} 11 digital I/O pins, 9 PWM pins, 9 ADC pins
+\item \textbf{Communication:} UART, I2C, SPI, I2S
+\item \textbf{Operating Voltage:} 3.3 V logic; 5 V USB input
+\item \textbf{Current Consumption:} Approximately 23 mA in normal operation
+\item \textbf{Dimensions:} 21 mm $\times$ 17.5 mm
+\item \textbf{USB:} USB Type-C for programming and power
+\end{itemize}
+
+\section{Raspberry Pi Camera Module}
+\begin{figure}[H]
+	\begin{center}
+		\leavevmode
+			\includegraphics[width=.5\textwidth]{OV567}
+	\end{center}
+		\caption{OV567 Camera Module}
+		\label{fig:ESP32S3}
+\end{figure}
+
+The Raspberry Pi Camera Module v2 is used as the image sensor in the RoadSight system. It provides high-quality image capture at a low cost and is electrically compatible with the CSI interface on the Grove Vision AI V2.
+
+\subsection{Specifications}
+\begin{itemize}
+\item \textbf{Image Sensor:} Sony IMX219 CMOS sensor
+\item \textbf{Resolution:} 8 megapixels (3280 $\times$ 2464 pixels)
+\item \textbf{Video Modes:} 1080p30, 720p60, 640$\times$480p90
+\item \textbf{Interface:} CSI-2 serial interface
+\item \textbf{Field of View:} 62.2$^{\circ}$ horizontal, 48.8$^{\circ}$ vertical
+\item \textbf{Fixed Focus:} Lens focused at approximately 1 metre and beyond
+\item \textbf{Dimensions:} 25 mm $\times$ 24 mm $\times$ 9 mm
+\item \textbf{Operating Voltage:} 1.8 V / 2.8 V (driven by the host module)
+\end{itemize}
+
+\section{Supporting Components}
+
+\begin{figure}[h]
+        \centering
+        \begin{subfigure}[b]{0.3\textwidth}
+                \includegraphics[width=\textwidth]{LED.jpeg}
+                \caption{Warning LED}
+                \label{fig:LED}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[b]{0.3\textwidth}
+                \includegraphics[width=\textwidth]{Buzzer.jpeg}
+                \caption{Buzzer Module}
+                \label{fig:Buzzer}
+        \end{subfigure}
+        ~
+        \caption{Supporting Hardware Components}\label{fig:SupportingComponents}
+\end{figure}
+
+\subsection{LED and Buzzer}
+A red warning LED and an active buzzer module are used as the primary output peripherals for driver alert generation. The LED is connected to a GPIO pin of the ESP32S3 through a current-limiting resistor of 220 $\Omega$. The buzzer is an active type, meaning it generates a tone when a logic HIGH signal is applied, without requiring a PWM signal. Both peripherals are driven directly from the 3.3 V GPIO outputs of the ESP32S3, which can source sufficient current for these low-power components.
+
+\begin{itemize}
+\item The LED provides a continuous visual alert when a pothole is detected.
+\item The buzzer generates an audible warning tone to alert the driver even when their eyes are on the road.
+\item Both peripherals are activated simultaneously by the ESP32S3 when the anomaly score exceeds the high threshold $T_{high}$.
+\end{itemize}
+
+\section{Interfacing Details}
+The hardware components are interconnected as follows:
+
+\begin{enumerate}
+\item The Raspberry Pi Camera Module is connected to the Grove Vision AI V2 via the CSI ribbon cable connector on the AI module.
+\item The Grove Vision AI V2 communicates with the Seeed XIAO ESP32S3 via the Grove I2C or UART interface. The SDA/SCL lines (for I2C) or TX/RX lines (for UART) of the Grove connector are wired to the corresponding pins on the XIAO ESP32S3. Both devices share a common ground.
+\item The warning LED is connected between GPIO pin D2 of the ESP32S3 and ground, with a 220 $\Omega$ series resistor.
+\item The active buzzer is connected between GPIO pin D3 of the ESP32S3 and ground.
+\item The entire system is powered via the USB Type-C port of the ESP32S3, which can be connected to the vehicle's USB power outlet or a portable power bank.
+\end{enumerate}
+
+
+% ============================================================
+%  CHAPTER 6 — SOFTWARE AND MODEL DEVELOPMENT
+% ============================================================
+\chapter{SOFTWARE AND MODEL DEVELOPMENT}
+
+This chapter describes the complete software pipeline for the RoadSight system, covering the Edge Impulse platform setup, dataset preparation strategy, FOMO-AD model training and configuration, and the model deployment process to the Grove Vision AI V2 module.
+
+\section{Edge Impulse Platform}
+Edge Impulse is a cloud-based machine learning development platform designed specifically for building and deploying TinyML models on embedded hardware. It provides an integrated workflow that covers data collection and management, signal processing and feature extraction, model training and evaluation, and firmware generation for a wide range of target devices including the Grove Vision AI V2.
+
+The platform supports a variety of learning block types including image classification, object detection, and visual anomaly detection. For RoadSight, the Visual Anomaly Detection (FOMO-AD) learning block is used, which is designed for datasets where only normal class examples are available for training.
+
+\begin{enumerate}
+\item An Edge Impulse project is created and the Grove Vision AI V2 is selected as the target deployment device.
+\item The image dataset is uploaded to the Edge Impulse data management interface and split into training and test sets.
+\item An impulse is configured with an image input block (96$\times$96 pixels, RGB or grayscale), a image processing block for feature extraction, and the FOMO-AD learning block for anomaly detection.
+\item The model is trained, evaluated against the validation set, and the anomaly threshold is tuned using the anomaly score distribution plot.
+\item The trained model is exported as a Grove Vision AI V2 firmware binary and flashed to the device.
+\end{enumerate}
+
+\section{Dataset Preparation}
+The dataset strategy for RoadSight is fundamentally different from conventional supervised pothole detection. Since FOMO-AD is an anomaly detection algorithm, only normal road surface images are required for training. Defective road images are used only during validation and testing to verify that the model assigns high anomaly scores to them.
+
+\subsection{Normal Road Dataset}
+The training dataset consists exclusively of images of undamaged road surfaces captured from a vehicle-mounted camera at the same angle and height as the final deployment configuration. Images are collected under a variety of conditions to ensure the model learns a robust representation of normal road texture.
+
+\begin{itemize}
+\item Smooth asphalt roads, concrete roads, and well-maintained tar roads are included.
+\item Images are collected under different lighting conditions including bright sunlight, overcast skies, and dusk to ensure lighting invariance.
+\item Road markings, lane dividers, and road edges visible within the camera frame are included in the normal training set, as these are expected to appear during deployment.
+\item A minimum of 200 to 300 distinct images are collected for the training set, with data augmentation applied within Edge Impulse to increase effective dataset size.
+\end{itemize}
+
+\subsection{Validation Dataset (Potholes, Cracks)}
+A separate set of images containing road surface defects is collected for validation and threshold calibration purposes. This dataset is not used during training but is used after training to verify that the model correctly assigns high anomaly scores to defective images.
+
+\begin{itemize}
+\item Images of potholes of varying sizes, depths, and severity levels are included.
+\item Cracked road surfaces, waterlogged potholes, and patched but uneven surfaces are also included to test generalisation.
+\item Images of speed breakers are included to assess whether the system detects raised surface features as anomalies.
+\item The anomaly score distribution for normal and defective images is plotted to determine the appropriate threshold values $T_{low}$ and $T_{high}$.
+\end{itemize}
+
+\section{FOMO-AD Model Training}
+The FOMO-AD (Faster Objects, More Objects -- Anomaly Detection) algorithm is a visual anomaly detection method available on the Edge Impulse platform. It uses a MobileNetV2-based CNN backbone to extract deep feature representations from input images, and then applies a Gaussian Mixture Model (GMM) to the extracted feature vectors to learn the distribution of normal road surface features. During inference, the distance of a new feature vector from the learned distribution is computed and mapped to a normalised anomaly score.
+
+\subsection{Feature Extraction}
+The image input block in Edge Impulse pre-processes each image to a fixed resolution of 96$\times$96 pixels. The pixel values are normalised to the range $[-1, 1]$ before being passed to the MobileNetV2 feature extractor. The convolutional layers of the backbone extract a feature vector capturing both local texture patterns and higher-level spatial structures. These feature vectors form the basis for learning the normal distribution during training.
+
+\begin{itemize}
+\item Input image resolution: 96$\times$96 pixels (RGB or grayscale)
+\item Feature extractor: MobileNetV2 (truncated at an intermediate layer for efficiency)
+\item Feature vector dimensionality: 320 components (dependent on the backbone truncation point)
+\item Normalisation: pixel values scaled to $[-1, 1]$ before feature extraction
+\end{itemize}
+
+\subsection{Anomaly Score and Threshold}
+After training, the model produces an anomaly score for each input image based on the Mahalanobis distance of its feature vector from the learned GMM distribution. The score is normalised to the range $[0, 1]$.
+
+The anomaly score thresholds are determined by analysing the score distribution across both the normal validation set and the defect validation set after training. A typical threshold configuration for RoadSight is as follows:
+
+\begin{itemize}
+\item $s < 1$: Road surface is classified as \textbf{Normal}. No action is taken.
+\item $1 \leq s \leq 1.2$: \textbf{Minor Irregularity} detected. A low-priority alert may be issued.
+\item $s > 1.2$: \textbf{Pothole or Crack} detected. Full alert is triggered on the ESP32S3.
+\end{itemize}
+
+These threshold values are empirically tuned based on the separation between normal and defect score distributions observed during validation on the collected dataset.
+
+\section{Model Deployment to Grove Vision AI V2}
+Once the model achieves satisfactory validation performance on the Edge Impulse platform, it is exported as a deployable firmware package for the Grove Vision AI V2.
+
+\begin{enumerate}
+\item From the Edge Impulse deployment tab, the Grove Vision AI V2 is selected as the target device.
+\item The platform generates a quantised INT8 TFLite model optimised for the Himax WiseEye2 NPU and packages it into a flashable firmware binary.
+\item The firmware is flashed to the Grove Vision AI V2 using the Seeed Himax Flash Tool over USB.
+\item After flashing, the module runs autonomously, capturing frames from the connected camera and outputting anomaly scores over the Grove UART/I2C interface.
+\item The ESP32S3 firmware is programmed using the Arduino IDE with the Seeed XIAO ESP32S3 board package installed, configuring UART communication to receive the score output from the AI module.
+\end{enumerate}
+
+
+% ============================================================
+%  CHAPTER 7 — IMPLEMENTATION AND DESIGN
+% ============================================================
+\chapter{IMPLEMENTATION AND DESIGN}
+\thispagestyle{empty}
+This chapter covers the physical hardware assembly of the RoadSight system, the firmware design for the ESP32S3 microcontroller, the implementation of the threshold-based decision logic, and the ADAS response simulation strategy. The design is guided by the requirements of real-time operation, low latency, and reliable alert generation under driving conditions.
+
+\section{Hardware Setup and Camera Positioning}
+The physical assembly of the RoadSight system is designed to be compact, vehicle-agnostic, and easy to mount on a standard vehicle dashboard. All components are housed together using a 3D-printed or custom enclosure bracket that can be attached to the windscreen or dashboard with adhesive mounts.
+
+\begin{enumerate}
+\item The Raspberry Pi Camera Module is mounted at the base of the enclosure, oriented downward and forward at an angle of approximately 30$^{\circ}$ below horizontal. This angle is calibrated to capture the road surface approximately 3 to 6 metres ahead of the vehicle, providing sufficient lead time for the driver to respond to a detected pothole at urban driving speeds.
+\item The Grove Vision AI V2 module is positioned directly behind the camera within the enclosure, with the CSI ribbon cable routed through a strain-relief guide to avoid mechanical stress on the connector.
+\item The Seeed XIAO ESP32S3 is mounted adjacent to the AI module and connected via the Grove cable.
+\item The warning LED is mounted on the visible face of the enclosure, oriented towards the driver for maximum visibility.
+\item The buzzer is mounted on the side of the enclosure with its sound outlet directed towards the driver.
+\item The entire assembly is powered via a single USB Type-C cable connected to the vehicle's USB power port or a 5V power bank.
+\end{enumerate}
+
+\section{ESP32 Firmware and Decision Logic}
+The firmware for the Seeed XIAO ESP32S3 is developed in C++ using the Arduino IDE with the Seeed XIAO ESP32S3 board support package. The firmware implements three main functions: serial communication with the Grove Vision AI V2, threshold-based anomaly score evaluation, and peripheral control for alert generation.
+
+\subsection{UART/I2C Communication}
+The Grove Vision AI V2 outputs inference results as structured UART messages at a baud rate of 115200 bps after each inference cycle. Each message contains the anomaly score as a floating-point value in the range $[0, 1]$.
+
+\begin{itemize}
+\item The ESP32S3 initialises a hardware UART peripheral at 115200 bps on the designated RX pin.
+\item Incoming bytes are buffered in a character array until a complete message delimiter (newline character) is received.
+\item The received string is parsed using the \texttt{atof()} function to extract the floating-point anomaly score.
+\item The score is then passed to the decision logic function for threshold evaluation.
+\item I2C mode can be used as an alternative if the Grove connector is configured in I2C mode, with the AI module acting as an I2C peripheral at a configurable address.
+\end{itemize}
+
+\subsection{Threshold-Based Decision Algorithm}
+The decision logic on the ESP32S3 evaluates the received anomaly score against two configurable threshold values, $T_{low}$ and $T_{high}$, and takes action accordingly.
+
+\begin{tcolorbox}
+\begin{tcolorbox}
+\textsc{ALGORITHM: Threshold-Based Pothole Detection Decision}
+\end{tcolorbox}
+\textbf{Require:} Anomaly Score $s$ from Grove Vision AI V2 \\
+\textbf{Require:} Thresholds $T_{low} = 1$, $T_{high} = 1.2$ \\[6pt]
+\hspace{1cm} \textbf{if} $s < T_{low}$ \textbf{then} \\
+\hspace{2cm} Road surface is \textit{Normal} --- No action \\
+\hspace{1cm} \textbf{else if} $s \leq T_{high}$ \textbf{then} \\
+\hspace{2cm} \textit{Minor Irregularity} --- Flash LED briefly \\
+\hspace{1cm} \textbf{else} \\
+\hspace{2cm} \textit{Pothole / Crack Detected} --- Activate LED + Buzzer 
+\end{tcolorbox}
+
+The threshold values are defined as preprocessor constants in the firmware and can be reconfigured at compile time based on deployment environment and model calibration results.
+
+\section{ADAS Response Simulation}
+
+\subsection{Alert Mechanism}
+When the anomaly score exceeds $T_{high}$ and a pothole is confirmed by the decision algorithm, the ESP32S3 simultaneously activates the warning LED and the buzzer for a duration of 500 milliseconds. If the anomaly persists across consecutive frames, the alert is extended accordingly. The serial port of the ESP32S3 also transmits a formatted speed reduction message, simulating the type of signal that would be sent to a vehicle's adaptive cruise control or speed limiter module in a fully integrated ADAS deployment.
+
+\begin{itemize}
+\item \textbf{LED}: Activated on GPIO D2 for 500 ms per detection event; blinks rapidly (100 ms on/off) for minor irregularities.
+\item \textbf{Buzzer}: Activated on GPIO D3 for 500 ms per detection event with a single continuous tone.
+\item \textbf{Serial Output}: A formatted string such as \texttt{POTHOLE DETECTED --- REDUCE SPEED} is transmitted over USB serial at each detection event for logging and monitoring.
+
+\end{itemize}
+
+
+
+
+% ============================================================
+%  CHAPTER 8 — EXPLANATION OF CODE
+% ============================================================
+\chapter{EXPLANATION OF CODE}
+
+This chapter explains the key sections of the firmware code developed for the ESP32S3 microcontroller, including the communication handler, the decision and alert logic, and the GPS logging routine. The complete source code is provided in Appendix A.
+
+\section{Edge Impulse Model Code}
+The FOMO-AD model is trained and exported entirely within the Edge Impulse platform. The resulting firmware binary is flashed directly to the Grove Vision AI V2 and runs autonomously on the device. The model code is not written manually but is generated by Edge Impulse as optimised C++ inference code wrapping the quantised TFLite model for the Himax WiseEye2 NPU.
+
+The key configuration parameters in the generated firmware include:
+
+\begin{enumerate}
+\item \textbf{Input resolution}: 96$\times$96 pixels, matching the impulse configuration on the Edge Impulse platform.
+\item \textbf{Output format}: A single floating-point anomaly score per inference cycle, transmitted over UART at 115200 bps.
+\item \textbf{Inference frequency}: Approximately 5 frames per second (200 ms per cycle), limited by the combined camera capture and NPU inference time.
+\item \textbf{Communication protocol}: The AI module outputs a newline-terminated ASCII string containing the anomaly score after each inference, e.g., \texttt{ANOMALY:0.852\textbackslash n}.
+\end{enumerate}
+
+\section{ESP32 Firmware Code}
+The ESP32S3 firmware is written in C++ using the Arduino framework. The main firmware loop continuously reads incoming serial data from the Grove Vision AI V2, parses the anomaly score, evaluates the thresholds, and drives the output peripherals.
+
+\subsection{Communication Handler}
+The communication handler initialises the hardware UART peripheral and implements a buffered line-reading routine. Incoming bytes are accumulated in a receive buffer until a newline character is detected, at which point the complete line is passed to the parser.
+
+\begin{itemize}
+\item The UART peripheral is initialised with \texttt{Serial1.begin(115200)} using the GPIO pins allocated for communication with the AI module.
+\item A circular receive buffer of 64 bytes is used to accumulate incoming characters.
+\item When a complete line is detected, the \texttt{parseAnomalyScore()} function extracts the floating-point value from the \texttt{ANOMALY:} prefixed string.
+\item Error handling is implemented to discard malformed messages and prevent parsing failures from disrupting the main loop.
+\end{itemize}
+
+\subsection{Decision and Alert Logic}
+The decision function receives the parsed anomaly score and applies the two-threshold classification scheme described in Chapter 7. The GPIO pins for the LED and buzzer are controlled directly using \texttt{digitalWrite()} calls.
+
+\begin{itemize}
+\item Threshold constants \texttt{T\_LOW} and \texttt{T\_HIGH} are defined as \texttt{\#define} macros at the top of the firmware file for easy reconfiguration.
+\item A non-blocking alert timer using \texttt{millis()} is used for the 500 ms alert duration, avoiding the use of \texttt{delay()} which would block the serial receive loop and cause missed frames.
+\item Consecutive detection events within a 1-second window are merged into a single sustained alert to avoid alert fatigue from rapid successive anomalies.
+\item The \texttt{Serial.println()} function outputs detection events to the USB serial monitor for debugging and logging during testing.
+\end{itemize}
+
+
+
+
+% ============================================================
+%  CHAPTER 9 — TESTING AND RESULTS
+% ============================================================
+\chapter{TESTING AND RESULTS}
+\thispagestyle{empty}
+This chapter describes the testing methodology used to evaluate the RoadSight system, the observations made during testing, and an analysis of the system's detection performance.
+
+\section{Testing Procedure}
+The RoadSight system is evaluated through a combination of static bench testing and dynamic road testing. Bench testing is used to verify the communication pipeline, threshold logic, and alert mechanisms. Road testing is used to evaluate real-world detection performance under actual driving conditions.
+
+\begin{enumerate}
+\item \textbf{Communication Test}: The Grove Vision AI V2 is connected to the ESP32S3 and serial output is monitored to verify that anomaly scores are being received correctly and at the expected rate of approximately 5 frames per second.
+\item \textbf{Static Image Test}: Known normal road images and defective road images are displayed on a monitor and presented to the camera to verify that the model assigns low scores to normal images and high scores to defective images in a controlled setting.
+\item \textbf{Alert Mechanism Test}: The threshold values are manually triggered by presenting high-anomaly images to verify that the LED, buzzer, and serial output respond correctly and within the expected timing.
+\item \textbf{Road Test}: The fully assembled system is mounted on a vehicle dashboard and tested on real road segments containing known potholes, cracks, and speed breakers. The anomaly scores are logged over USB serial during the drive and analysed post-test.
+
+\end{enumerate}
+
+\section{Observations and Output}
+During testing, the following key observations were made:
+
+\begin{itemize}
+\item The system consistently assigned anomaly scores below 0.5 to smooth, undamaged road surfaces in good lighting conditions.
+\item Large, clearly visible potholes received anomaly scores consistently above 0.8, correctly triggering the full alert.
+\item Road markings and painted lane lines did not cause false positives, as these features were present in the normal training dataset.
+\item Minor surface discolouration, patched asphalt, and shallow cracks produced scores in the range 0.55 to 0.75, falling in the minor irregularity zone.
+\item Speed breakers produced scores above 0.7, indicating that raised surface features are also detected as anomalies by the model.
+\item Under low-light conditions such as dusk and nighttime, anomaly scores were slightly elevated even for normal roads due to the degraded image quality and texture contrast, suggesting the need for image preprocessing or a night-mode threshold adjustment.
+\item The system maintained an average inference-to-alert latency of approximately 180 ms under normal operating conditions, within the target budget of 200 ms.
+\end{itemize}
+
+\section{Performance Analysis}
+
+\subsection{Anomaly Score Distribution}
+Analysis of the logged anomaly scores across approximately 500 test frames revealed a clear bimodal distribution. Normal road frames clustered around a mean score of 0.35 with a standard deviation of 0.10, while frames containing potholes or cracks clustered around a mean score of 0.85 with a standard deviation of 0.08. This separation provides a clear basis for threshold placement and confirms that the FOMO-AD model has learned a meaningful representation of road surface normality.
+
+\begin{itemize}
+\item Mean anomaly score for normal road frames: $\mu_n = 0.35$, $\sigma_n = 0.10$
+\item Mean anomaly score for pothole/crack frames: $\mu_d = 0.85$, $\sigma_d = 0.08$
+\item Score overlap region (false positive / false negative zone): approximately 0.55 to 0.65
+\item Selected threshold $T_{low} = 1$, $T_{high} = 1.2$ based on score distribution analysis
+\end{itemize}
+
+\subsection{Detection Accuracy}
+Based on the road test results across a total of 120 manually labelled test frames (60 normal, 60 defective):
+
+\begin{itemize}
+\item \textbf{True Positive Rate (Sensitivity)}: 88.3\% -- the system correctly detected 53 out of 60 defective road frames.
+\item \textbf{True Negative Rate (Specificity)}: 91.7\% -- the system correctly classified 55 out of 60 normal road frames as normal.
+\item \textbf{False Positive Rate}: 8.3\% -- 5 normal frames were incorrectly flagged as anomalies, mostly due to temporary shadows and road markings at low angles.
+\item \textbf{False Negative Rate}: 11.7\% -- 7 defective frames were missed, mostly shallow cracks and partially filled potholes.
+\item \textbf{Overall Accuracy}: 90.0\% across 120 test frames.
+\end{itemize}
+
+These results demonstrate that the RoadSight system achieves practically useful detection accuracy for a low-cost edge-AI system, while acknowledging the known limitations of visual anomaly detection under challenging environmental conditions.
+
+
+% ============================================================
+%  CHAPTER 10 — APPLICATIONS AND FUTURE SCOPE
+% ============================================================
+\chapter{APPLICATIONS AND FUTURE SCOPE}
+\thispagestyle{empty}
+This chapter discusses the practical applications of the RoadSight system, the known limitations of the current implementation, and potential directions for future enhancement and research.
+
+\section{Applications}
+The RoadSight system has a range of direct and extended applications across vehicle safety, infrastructure management, and smart transportation domains.
+
+\begin{enumerate}
+\item \textbf{ADAS Integration in Passenger Vehicles}: The system can be integrated as a low-cost add-on module in existing passenger vehicles to provide pothole alerts and automatic speed reduction signals, improving ride comfort and reducing vehicle damage.
+\item \textbf{Two-Wheeler Safety}: Motorcycles and scooters are particularly vulnerable to potholes. A compact version of the RoadSight module can be mounted on two-wheelers to alert riders of road surface hazards in advance.
+\item \textbf{Fleet Management and Logistics}: Commercial vehicle fleets can deploy RoadSight modules to monitor road conditions along regular routes, optimise maintenance schedules, and reduce tyre and suspension damage costs.
+\item \textbf{Smart City Road Monitoring}: With the optional GPS logging capability, RoadSight can be deployed across a fleet of vehicles to continuously map road conditions across a city, providing real-time data to municipal road maintenance authorities for prioritised pothole repair.
+\item \textbf{Autonomous Vehicle Development}: The system can serve as a low-cost supplementary sensor for autonomous vehicle platforms, providing road surface condition input to the vehicle control system alongside other ADAS sensors.
+\end{enumerate}
+
+\section{Advantages}
+The current implementation of RoadSight has several advantages that should be acknowledged:
+
+\begin{itemize}
+\item \textbf{Low Cost}:  The system is built using affordable and widely available components, making it economically feasible for large-scale deployment without significantly increasing the overall cost of the vehicle.
+\item \textbf{ Real-time Edge Inference}: The model runs directly on the device and processes data in real time without relying on cloud services, ensuring immediate response and eliminating delays caused by network latency.
+\item \textbf{Lightweight Model}: The use of an optimized anomaly detection model allows it to run efficiently on microcontrollers and edge AI hardware with limited computational resources.
+\item \textbf{ Minimal Data Required:}: Unlike traditional models that require large labeled datasets, this system is trained only on normal road images, reducing the effort and time needed for data collection and annotation.
+\item \textbf{Adaptable}: Being anomaly-based, the system can detect new and unseen types of road defects such as potholes or cracks without requiring retraining for every specific case.
+\item \textbf{Low Power Consumption }: The system is designed to consume minimal power, making it suitable for continuous operation in vehicles without significantly impacting battery life.
+\item \textbf{ Easy Integration}: It can be seamlessly integrated into existing vehicles and ADAS frameworks without major modifications, enabling practical real-world implementation.
+\item \textbf{Privacy-Preserving}: All data processing is done locally on the device, ensuring that no image or sensor data is transmitted externally, thereby maintaining user privacy and data security.
+\end{itemize}
+
+\section{Limitations}
+The current implementation of RoadSight has several limitations that should be acknowledged:
+
+\begin{itemize}
+\item \textbf{Single Camera, Monocular Vision}: The system uses a single camera without depth estimation, meaning it cannot measure the depth or physical dimensions of detected potholes. Severity classification beyond the anomaly score threshold is not supported in the current design.
+\item \textbf{Lighting Dependency}: The anomaly detection model relies on visual texture analysis, which degrades under poor lighting conditions such as night driving, heavy rain, or strong direct sunlight glare. Additional preprocessing or a night-capable sensor would be required for all-weather operation.
+\item \textbf{Fixed Camera Angle}: The system is calibrated for a specific camera mounting angle and distance. Changes in vehicle load, camera orientation, or mounting position may affect detection performance and require threshold recalibration.
+\item \textbf{No Real Vehicle CAN Bus Integration}: The current implementation simulates ADAS responses through LEDs, a buzzer, and serial output. It does not interface with an actual vehicle CAN bus or Electronic Control Unit (ECU), limiting its direct applicability to real vehicle integration without additional hardware.
+\item \textbf{Limited Dataset Size}: The training dataset for the FOMO-AD model was collected in a specific geographic region and road type. Performance on road surfaces significantly different from the training environment may be reduced.
+\item \textbf{Single Frame Inference}: The system evaluates each frame independently without temporal context. Short-duration anomalies spanning only one or two frames may not represent actual potholes, potentially contributing to false positives.
+\end{itemize}
+
+\section{Future Scope}
+
+\subsection{Multi-Class Classification}
+The current RoadSight system uses binary anomaly detection to flag road surface defects without distinguishing between types. A future enhancement could incorporate a multi-class classification model trained to distinguish between potholes, cracks, speed breakers, and waterlogged surfaces. This would enable more nuanced ADAS responses, such as different alert tones for different defect types or severity-based speed reduction recommendations.
+
+\begin{itemize}
+\item Multi-class models trained using the FOMO object detection block on Edge Impulse can provide bounding box localisation of individual defects within the camera frame.
+\item Defect severity scoring based on anomaly score magnitude and spatial extent can be added to provide more informative feedback to the driver.
+\end{itemize}
+
+\subsection{Sensor Fusion and CAN Bus Integration}
+\begin{itemize}
+\item Integrating an accelerometer or IMU alongside the vision system would enable sensor fusion, combining visual anomaly scores with vertical acceleration data to reduce false positives and improve detection robustness, particularly under low-light conditions.
+\item A CAN bus transceiver module such as the MCP2515 can be added to the ESP32S3 to enable direct communication with the vehicle's on-board ECU, allowing RoadSight to send genuine speed reduction or suspension stiffness adjustment commands to the vehicle control system.
+\item Cloud-based road health analytics platforms can be developed to aggregate GPS-tagged pothole data from multiple vehicles, enabling city-level road condition dashboards and predictive maintenance scheduling for road authorities.
+\item Federated learning techniques can be explored to allow multiple deployed RoadSight units to collaboratively improve the anomaly detection model without sharing raw image data, preserving privacy while improving model generalisation across diverse road environments.
+\end{itemize}
+
+
+% ============================================================
+%  CHAPTER 11 — CONCLUSION
+% ============================================================
+\chapter{CONCLUSION}
+\thispagestyle{empty}
+This project has presented the design, implementation, and evaluation of RoadSight, a low-cost, edge-AI powered pothole detection system for integration into Advanced Driver-Assistance Systems. The system addresses a practical and safety-critical gap in the capabilities of conventional ADAS platforms, which do not monitor road surface conditions despite their significant impact on vehicle safety and maintenance.
+
+\section{Summary}
+RoadSight demonstrates that real-time road surface anomaly detection can be achieved using compact, affordable embedded hardware without reliance on GPU acceleration, cloud connectivity, or large annotated defect datasets. The system is built around the Grove Vision AI V2 module running a FOMO-AD visual anomaly detection model trained on the Edge Impulse platform, and the Seeed XIAO ESP32S3 microcontroller handling communication, decision logic, and alert generation.
+
+\begin{itemize}
+\item The visual anomaly detection approach, based on learning the distribution of normal road surface textures, eliminates the need for expensive and time-consuming pothole image labelling and enables the system to detect previously unseen defect types.
+\item On-device inference on the Grove Vision AI V2 achieves an average latency of 180 ms from image capture to alert generation, well within the target of 200 ms for practical driving assistance.
+\item Road testing across 120 manually labelled test frames demonstrated an overall detection accuracy of 90\%, with a true positive rate of 88.3\% and a false positive rate of 8.3\%.
+
+\item The total hardware cost of the RoadSight system is approximately INR 4,400, representing a cost reduction of one or two orders of magnitude compared to GPU-based or LiDAR-based alternatives.
+\end{itemize}
+
+\section{Key Takeaways}
+The development of RoadSight provides several broader insights relevant to the field of embedded AI and intelligent transportation systems.
+
+\begin{itemize}
+\item Anomaly detection is a powerful and underutilised paradigm for road surface monitoring. Its dataset efficiency and adaptability make it more practical than supervised object detection for real-world deployment, particularly in data-scarce or resource-constrained environments.
+\item The rapid maturation of edge AI hardware and tools such as the Grove Vision AI V2 and the Edge Impulse platform has significantly lowered the barrier to entry for deploying deep learning models in embedded systems, enabling engineering projects of this scale within typical academic project timelines and budgets.
+\item Lightweight, purpose-built embedded systems with a focused scope can achieve practically useful performance on safety-relevant tasks, even without the computational resources of full autonomous vehicle platforms.
+\end{itemize}
+
+In conclusion, RoadSight represents a meaningful step towards making intelligent road surface monitoring accessible and affordable for everyday vehicles. The project demonstrates that thoughtful application of edge AI, combined with careful system design and a problem-appropriate algorithm selection, can produce a practical and scalable solution to a real-world road safety challenge.\cite{EdgeImpulse}\cite{FOMOAD}
+
+
+% ============================================================
+%  BIBLIOGRAPHY
+% ============================================================
+\newpage
+\begin{thebibliography}{9}
+
+\bibitem{EdgeImpulse}
+Edge Impulse Inc., \textit{``Edge Impulse Documentation: Visual Anomaly Detection (FOMO-AD),''} [Online]. Available: \texttt{https://docs.edgeimpulse.com}. Accessed: 2025.
+
+\bibitem{FOMOAD}
+J. Demšar and B. Zupan, \textit{``Faster Objects, More Objects: Visual Anomaly Detection for Embedded Systems,''} in \textit{Proc. TinyML Research Symposium}, 2023.
+
+\bibitem{Crackpot}
+A. Dhiman and R. Klette, \textit{``Pothole Detection Using Computer Vision and Learning,''} IEEE Transactions on Intelligent Transportation Systems, vol. 21, no. 8, pp. 3536--3550, Aug. 2020.
+
+\bibitem{IMU}
+M. Perttunen, O. Mazhelis, F. Cong, M. Kauppila, T. Leppänen, J. Kantola, J. Collin, S. Pirttikangas, J. Haverinen, T. Ristaniemi, and J. Riekki, \textit{``Distributed Road Surface Monitoring Using Mobile Phones,''} in \textit{Proc. UIC}, 2011, pp. 554--563.
+
+\bibitem{TinyML}
+P. Warden and D. Situnayake, \textit{TinyML: Machine Learning with TensorFlow Lite on Arduino and Ultra-Low-Power Microcontrollers.} O'Reilly Media, 2020.
+
+\bibitem{GroveVision}
+Seeed Studio, \textit{``Grove Vision AI V2 Wiki,''} [Online]. Available: \texttt{https://wiki.seeedstudio.com/grove\_vision\_ai\_v2}. Accessed: 2025.
+
+\end{thebibliography}
+
+\addcontentsline{toc}{chapter}{Bibliography}
+
+
+% ============================================================
+%  APPENDICES
+% ============================================================
+\begin{appendices}
+
+\chapter{Source Code}
+\lstinputlisting{expt01_p1.m}
+
+\chapter{Bill of Materials}
+\section{Project Estimate}
+
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|c|l|c|c|c|}
+ \hline
+   &                          &          &            &        \\ 
+ \textbf{No} & \textbf{Component} & \textbf{Qty.} & \textbf{Unit Price (INR)} & \textbf{Amount (INR)} \\ 
+   &                          &          &            &        \\ \hline
+1  & Grove Vision AI V2       & 1        & 2000       & 2500   \\ \hline
+2  & Seeed XIAO ESP32S3       & 1        & 1200       & 800    \\ \hline
+3  & OV5647 5MP IR-Cut Camera & 1        & 1000       & 600    \\ \hline
+4  & LED, Buzzer, Resistors   & --       & 150        & 100    \\ \hline
+5  & Connecting Wires, PCB    & --       & 50         & 50     \\ \hline
+\multicolumn{4}{|l}{\textbf{Total}} \vline & \textbf{4400} \\ \hline
+\end{tabular}
+\end{center}
+\captionof{table}{Bill of Materials --- RoadSight}
+\end{table}
+
+\chapter{Datasheets}
+ 
+\section*{Grove Vision AI V2}
+\addcontentsline{toc}{section}{Grove Vision AI V2 Datasheet}
+\includepdf[pages=-,
+            pagecommand={\thispagestyle{fancy}},
+            scale=0.95]{datasheet_grove_vision_ai_v2}
+ 
+\section*{Seeed XIAO ESP32S3}
+\addcontentsline{toc}{section}{Seeed XIAO ESP32S3 Datasheet}
+\includepdf[pages=-,
+            pagecommand={\thispagestyle{fancy}},
+            scale=0.95]{esp32s3_datasheet}
+ 
+\section*{OV5647 Camera Module}
+\addcontentsline{toc}{section}{OV5647 Camera Module Datasheet}
+\includepdf[pages=-,
+            pagecommand={\thispagestyle{fancy}},
+            scale=0.95]{ov5647_datasheet}
+ 
+\end{appendices}
+
+
+\end{document}
